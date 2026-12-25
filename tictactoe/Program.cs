@@ -17,6 +17,15 @@ namespace tictactoe
             }
 
             DisplayBoard(board);
+            if (HasWinner(board))
+            {
+                // The turn has already passed on, so the winner is the other player.
+                Console.WriteLine($"\n{NextPlayer(player)} wins!");
+            }
+            else
+            {
+                Console.WriteLine("\nIt's a draw.");
+            }
             Console.WriteLine("\nGood game. Thanks for playing.");
         }
 
@@ -42,14 +51,22 @@ namespace tictactoe
 
         static bool HasWinner(string[] board)
         {
-            return ((board[0] == "x" && board[1] == "x" && board[2] == "x") 
-                    || (board[3] == "x" && board[4] == "x" && board[5] == "x") 
-                    || (board[6] == "x" && board[7] == "x" && board[8] == "x") 
-                    || (board[0] == "x" && board[3] == "x" && board[6] == "x") 
-                    || (board[1] == "x" && board[4] == "x" && board[7] == "x") 
-                    || (board[2] == "x" && board[5] == "x" && board[8] == "x") 
-                    || (board[0] == "x" && board[4] == "x" && board[8] == "x")
-                    || (board[2] == "x" && board[4] == "x" && board[6] == "x"));
+            int[][] lines =
+            {
+                new[] { 0, 1, 2 }, new[] { 3, 4, 5 }, new[] { 6, 7, 8 },
+                new[] { 0, 3, 6 }, new[] { 1, 4, 7 }, new[] { 2, 5, 8 },
+                new[] { 0, 4, 8 }, new[] { 2, 4, 6 }
+            };
+
+            foreach (int[] line in lines)
+            {
+                // An empty square holds its own number, so three equal squares belong to one player.
+                if (board[line[0]] == board[line[1]] && board[line[1]] == board[line[2]])
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         static bool IsFinished(string[] board)
@@ -68,9 +85,29 @@ namespace tictactoe
 
         static void MakeMove(string player, string[] board)
         {
-            Console.Write($"\n{player}'s turn to choose a square (1-9): ");
-            int square = Convert.ToInt32(Console.ReadLine());
-            board[square - 1] = player;
+            while (true)
+            {
+                Console.Write($"\n{player}'s turn to choose a square (1-9): ");
+                string input = Console.ReadLine();
+                if (input == null)
+                {
+                    Environment.Exit(0);
+                }
+
+                if (!int.TryParse(input, out int square) || square < 1 || square > 9)
+                {
+                    Console.WriteLine("Please type a number from 1 to 9.");
+                }
+                else if (board[square - 1] == "x" || board[square - 1] == "o")
+                {
+                    Console.WriteLine("That square is taken. Choose another one.");
+                }
+                else
+                {
+                    board[square - 1] = player;
+                    return;
+                }
+            }
         }
 
         static string NextPlayer(string current)
